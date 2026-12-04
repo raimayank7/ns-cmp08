@@ -200,6 +200,7 @@
     $('#c8-q').value = sv.q || fy + '-' + q;
     if (sv.type) $('#c8-type').value = sv.type;
     if (sv.lim) $('#c8-lim').value = sv.lim;
+    function readAll() {
     NSStore.ready().then(function () { return Promise.all([NSStore.list('doc'), NSStore.list('biz'), NSStore.meta('cmp08')]); }).then(function (x) {
       DOCS = x[0] || []; BIZ = x[1] || []; META = x[2] || {};
       var seen = {}, bl = [];
@@ -209,6 +210,10 @@
       $('#c8-status').textContent = t(NSStore.mode() === 'vault' ? 'g1.vault' : 'g1.local', { n: DOCS.length });
       load();
     }).catch(function () { $('#c8-status').textContent = t('g1.fail'); load(); });
+    }
+    readAll();
+    /* the data home can answer after the page gave up waiting (big books, several NSBiz screens open): read again when it does (owner 4 Dec 2026) */
+    document.addEventListener('ns-data', function () { if (!DOCS.length) readAll(); });
     root.addEventListener('change', function (e) { if (e.target.matches('#c8-biz, #c8-q')) load(); else draw(); });
     root.addEventListener('input', function (e) { if (e.target.matches('input')) draw(); });
     var pr0 = $('[data-do="print"]', root); if (pr0 && NS.xlFill && !$('[data-do="g4"]', root)) pr0.insertAdjacentHTML('beforebegin', '<button type="button" class="btn" data-do="g4" data-ic="xls" title="The yearly return of a composition dealer: fills the official GSTR-4 (Annual) Offline Utility for the financial year of the chosen quarter">Fill GSTR-4 annual (Excel)</button><button type="button" class="btn sm" data-do="g4own" data-noic>Change template file</button>');
